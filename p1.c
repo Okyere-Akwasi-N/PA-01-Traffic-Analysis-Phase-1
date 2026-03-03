@@ -3,7 +3,7 @@
     Simplified Packet Analysis Programming Projects
     Designed By:        Dr. Mohamed Aboutabl  (c) 2026
     
-    Implemented By:     <Okyere Akwasi>
+    Implemented By:     The Blake Buchert
     File Name:          p1.c
 
 ---------------------------------------------------------------------------*/
@@ -25,6 +25,7 @@ int main( int argc  , char *argv[] )
     packetHdr_t  pktHdr  ;
     uint8_t      ethFrame[MAXFRAMESZ] ;
     etherHdr_t  *frameHdrPtr = (etherHdr_t  *) ethFrame ;
+    int          pktNum = 0 ;
     
     if ( argc < 2 )
     {
@@ -35,41 +36,30 @@ int main( int argc  , char *argv[] )
     pcapIn = argv[1] ;
     printf("\nProcessing PCAP file '%s'\n\n" , pcapIn ) ;
 
-    // Read the global header of the pcapInput file
-    // By calling readPCAPhdr().
-    // If error occured, call errorExit("Failed to read global header from the PCAP file " )
-    if (readPCAPhdr(pcapIn, &pcapHdr) != 0)
-    {
-        errorExit("Failed to read global header from the PCAP file ");
-    }
-    // Print the global header of the pcap filer
-    // using printPCAPhdr()
- 
-    // Missing Code
-    printPCAPhdr(&pcapHdr);
+    /* Read the global header of the pcapInput file */
+    if ( readPCAPhdr( pcapIn , &pcapHdr ) != 0 )
+        errorExit( "Failed to read global header from the PCAP file " ) ;
 
-    // Print labels before any packets are printed
+    /* Print the global header of the pcap file */
+    printPCAPhdr( &pcapHdr ) ;
+
+    /* Print labels before any packets are printed */
     puts("") ;
     printf("%6s %14s %6s / %6s %-20s %-20s %8s %s\n" ,
            "PktNum" , "Time Stamp" , "OrgLen" , "Captrd"  , 
            "Source" , "Destination" , "Protocol" , "info");
 
-    // Read one packet at a time
-    while (getNextPacket(&pktHdr, ethFrame))
+    /* Read one packet at a time */
+    while ( getNextPacket( &pktHdr , ethFrame ) )
     {
-        
-        // Use packetMetaDataPrint() to print the packet header data; 
-        //          Time is printed relative to the 1st packet's time
-        printPacketMetaData(&pktHdr);
-
-        // Use packetPrint( ) to print the actual content of the packet starting at the
-        // ethernet level and up
-        printPacket(frameHdrPtr);
-              
+        pktNum++ ;
+        printf("%6d ", pktNum ) ;
+        printPacketMetaData( &pktHdr ) ;
+        printPacket( frameHdrPtr ) ;
+        puts("");       
     }
-    puts(""); 
     
-    printf("Reached end of PCAP file '%s'\n" , pcapIn ) ;
+    printf("\nReached end of PCAP file '%s'\n" , pcapIn ) ;
     cleanUp() ;    
 }
 

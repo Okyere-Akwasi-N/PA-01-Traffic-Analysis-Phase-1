@@ -1,0 +1,1 @@
+Files myOut1.txt and expectedOutput1.txt are identical
